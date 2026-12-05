@@ -40,4 +40,20 @@ public class SimpleListPane<T> extends VBox {
         });
         getChildren().add(list);
     }
+
+    public SimpleListPane(List<T> items, Function<T, String> primary,
+                          Function<T, String> secondary, String emptyText,
+                          java.util.function.Consumer<T> onSelect) {
+        this(items, primary, secondary, emptyText);
+        getChildren().stream()
+                .filter(n -> n instanceof ListView<?>)
+                .map(n -> (ListView<T>) n)
+                .findFirst()
+                .ifPresent(lv -> lv.getSelectionModel().selectedItemProperty()
+                        .addListener((o, old, cur) -> {
+                            if (cur != null) {
+                                onSelect.accept(cur);
+                            }
+                        }));
+    }
 }

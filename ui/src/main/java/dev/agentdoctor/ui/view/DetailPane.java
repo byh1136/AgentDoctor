@@ -3,9 +3,11 @@ package dev.agentdoctor.ui.view;
 import dev.agentdoctor.core.model.AgentEnv;
 import javafx.geometry.Insets;
 import javafx.scene.control.Label;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 public class DetailPane extends VBox {
@@ -14,6 +16,7 @@ public class DetailPane extends VBox {
     private final Label path = new Label();
     private final HBox metrics = new HBox(12);
     private final TabPane tabs = new TabPane();
+    private final PreviewPane preview = new PreviewPane();
 
     public DetailPane(AgentEnv env) {
         getStyleClass().add("detail");
@@ -25,7 +28,11 @@ public class DetailPane extends VBox {
         metrics.getStyleClass().add("metric-row");
         tabs.getStyleClass().add("category-tabs");
 
-        getChildren().addAll(title, path, metrics, tabs);
+        SplitPane split = new SplitPane(tabs, preview);
+        split.setDividerPositions(0.68);
+        VBox.setVgrow(split, Priority.ALWAYS);
+
+        getChildren().addAll(title, path, metrics, split);
         render(env);
     }
 
@@ -42,23 +49,28 @@ public class DetailPane extends VBox {
         );
 
         tabs.getTabs().setAll(
-                contentTab("MCP", new McpTable(env.mcpServers())),
-                contentTab("Skills", new SkillsPane(env.skills())),
+                contentTab("MCP", new McpTable(env.mcpServers(),
+                        m -> preview.show(m.sourceFile()))),
+                contentTab("Skills", new SkillsPane(env.skills(),
+                        s -> preview.show(s.path()))),
                 contentTab("规则", new SimpleListPane<>(
                         env.rules(),
                         f -> f.name(),
                         f -> f.path().toString(),
-                        "没有规则文件")),
+                        "没有规则文件",
+                        f -> preview.show(f.path()))),
                 contentTab("插件", new SimpleListPane<>(
                         env.plugins(),
                         p -> p.name(),
                         p -> p.source(),
-                        "没有插件")),
+                        "没有插件",
+                        p -> preview.show(p.path()))),
                 contentTab("Hook", new SimpleListPane<>(
                         env.hooks(),
                         h -> h.event(),
                         h -> h.command(),
-                        "没有 hook"))
+                        "没有 hook",
+                        h -> preview.show(h.sourceFile())))
         );
     }
 

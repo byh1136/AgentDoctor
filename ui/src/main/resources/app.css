@@ -146,3 +146,20 @@
     -fx-font-family: "Consolas", monospace;
     -fx-font-size: 10px;
 }
+.preview-pane {
+    -fx-background-color: #0B0E11;
+    -fx-border-color: #232A31;
+    -fx-border-width: 0 0 0 1;
+    -fx-padding: 10;
+}
+.preview-path {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 10px;
+}
+.preview-area {
+    -fx-control-inner-background: #0B0E11;
+    -fx-text-fill: #A0A8B3;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 11px;
+}

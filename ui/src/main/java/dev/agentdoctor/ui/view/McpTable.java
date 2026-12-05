@@ -5,9 +5,11 @@ import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 
+import java.util.function.Consumer;
+
 public class McpTable extends TableView<McpServer> {
 
-    public McpTable(java.util.List<McpServer> servers) {
+    public McpTable(java.util.List<McpServer> servers, Consumer<McpServer> onSelect) {
         getStyleClass().add("mcp-table");
         setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY_FLEX_LAST_COLUMN);
 
@@ -25,5 +27,11 @@ public class McpTable extends TableView<McpServer> {
 
         getColumns().addAll(name, transport, command);
         getItems().setAll(servers);
+
+        getSelectionModel().selectedItemProperty().addListener((obs, old, current) -> {
+            if (current != null) {
+                onSelect.accept(current);
+            }
+        });
     }
 }
