@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agentdoctor.core.model.AgentEnv;
 import dev.agentdoctor.core.model.ConfigFile;
+import dev.agentdoctor.core.model.Hook;
 import dev.agentdoctor.core.model.McpServer;
 import dev.agentdoctor.core.model.Plugin;
 import dev.agentdoctor.core.model.Skill;
@@ -40,7 +41,7 @@ public class ClaudeScanner implements AgentScanner {
     public AgentEnv scan(Path home) {
         return new AgentEnv(agentId(), displayName(), home, true,
                 scanSkills(home), scanMcp(home), scanRules(home),
-                scanPlugins(home), List.of(), List.of());
+                scanPlugins(home), scanHooks(home), List.of());
     }
 
     AgentEnv scanSkillsOnly(Path home) {
@@ -138,6 +139,34 @@ public class ClaudeScanner implements AgentScanner {
             stream.filter(Files::isDirectory)
                     .forEach(p -> result.add(new Plugin(p.getFileName().toString(), "claude", p)));
         } catch (IOException ignored) {
+        }
+        return result;
+    }
+
+    List<Hook> scanHooks(Path home) {
+        Path file = home.resolve(".claude/settings.json");
+        if (!Files.isRegularFile(file)) {
+            return List.of();
+        }
+        List<Hook> result = new ArrayList<>();
+        try {
+            JsonNode root = mapper.readTree(file.toFile());
+            JsonNode hooks = root.path("hooks");
+            if (hooks.isObject()) {
+                Iterator<Entry<String, JsonNode>> events = hooks.fields();
+                while (events.hasNext()) {
+                    Entry<String, JsonNode> event = events.next();
+                    for (JsonNode matcher : event.getValue()) {
+                        String matcherText = matcher.path("matcher").asText("");
+                        for (JsonNode hook : matcher.path("hooks")) {
+                            result.add(new Hook(event.getKey(), matcherText,
+                                    hook.path("command").asText(""), file));
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            return List.of();
         }
         return result;
     }

@@ -50,4 +50,14 @@ class ClaudeScannerTest {
         assertEquals("CLAUDE.md", env.rules().get(0).name());
         assertTrue(env.plugins().stream().anyMatch(p -> p.name().equals("store")));
     }
+
+    @Test
+    void readsHooksFromSettings() throws Exception {
+        Path home = Path.of("src/test/resources/fixtures/claude");
+        AgentEnv env = scanner.scan(home);
+        assertEquals(1, env.hooks().size());
+        assertEquals("PreToolUse", env.hooks().get(0).event());
+        assertEquals("Bash", env.hooks().get(0).matcher());
+        assertEquals("echo pre-tool", env.hooks().get(0).command());
+    }
 }
