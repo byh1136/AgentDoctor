@@ -28,4 +28,17 @@ class ClaudeScannerTest {
         assertEquals("pdf", env.skills().get(0).name());
         assertEquals("Process PDF files", env.skills().get(0).description());
     }
+
+    @Test
+    void readsMcpServersFromClaudeJson() throws Exception {
+        Path home = Path.of("src/test/resources/fixtures/claude");
+        AgentEnv env = scanner.scan(home);
+        assertEquals(2, env.mcpServers().size());
+        assertEquals("github", env.mcpServers().get(0).name());
+        assertEquals("stdio", env.mcpServers().get(0).transport());
+        assertEquals("npx -y @modelcontextprotocol/server-github",
+                env.mcpServers().get(0).command());
+        assertEquals("http", env.mcpServers().get(1).transport());
+        assertEquals("https://mcp.context7.com/mcp", env.mcpServers().get(1).url());
+    }
 }

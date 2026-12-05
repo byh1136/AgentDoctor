@@ -1,18 +1,27 @@
 package dev.agentdoctor.core.scanner;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agentdoctor.core.model.AgentEnv;
+import dev.agentdoctor.core.model.McpServer;
 import dev.agentdoctor.core.model.Skill;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.Map.Entry;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import java.util.stream.StreamSupport;
 
 public class ClaudeScanner implements AgentScanner {
+
+    private final ObjectMapper mapper = new ObjectMapper();
 
     @Override
     public String agentId() { return "claude"; }
@@ -27,7 +36,8 @@ public class ClaudeScanner implements AgentScanner {
 
     @Override
     public AgentEnv scan(Path home) {
-        return scanSkillsOnly(home);
+        return new AgentEnv(agentId(), displayName(), home, true,
+                scanSkills(home), scanMcp(home), List.of(), List.of(), List.of(), List.of());
     }
 
     AgentEnv scanSkillsOnly(Path home) {
@@ -62,5 +72,43 @@ public class ClaudeScanner implements AgentScanner {
         } catch (IOException e) {
             return Optional.empty();
         }
+    }
+
+    List<McpServer> scanMcp(Path home) {
+        Path file = home.resolve(".claude.json");
+        if (!Files.isRegularFile(file)) {
+            return List.of();
+        }
+        try {
+            JsonNode root = mapper.readTree(file.toFile());
+            JsonNode servers = root.path("mcpServers");
+            List<McpServer> result = new ArrayList<>();
+            if (servers.isObject()) {
+                Iterator<Entry<String, JsonNode>> it = servers.fields();
+                while (it.hasNext()) {
+                    Entry<String, JsonNode> entry = it.next();
+                    JsonNode v = entry.getValue();
+                    String transport = v.path("type").asText("stdio");
+                    String command = null;
+                    if (v.path("command").isTextual()) {
+                        command = joinCommand(v.path("command").asText(), v.path("args"));
+                    }
+                    String url = v.path("url").asText(null);
+                    result.add(new McpServer(entry.getKey(), transport, command, url, file));
+                }
+            }
+            return result;
+        } catch (Exception e) {
+            return List.of();
+        }
+    }
+
+    private String joinCommand(String command, JsonNode args) {
+        if (!args.isArray() || args.isEmpty()) {
+            return command;
+        }
+        return command + " " + StreamSupport.stream(args.spliterator(), false)
+                .map(JsonNode::asText)
+                .collect(Collectors.joining(" "));
     }
 }
