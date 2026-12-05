@@ -1,0 +1,9 @@
+[mcp_servers.github]
+command = "npx"
+args = ["-y", "@modelcontextprotocol/server-github"]
+
+[mcp_servers.context7]
+url = "https://mcp.context7.com/mcp"
+
+[plugins."demo@openai-bundled"]
+enabled = true
