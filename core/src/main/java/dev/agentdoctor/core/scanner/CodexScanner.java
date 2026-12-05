@@ -17,10 +17,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class CodexScanner implements AgentScanner {
 
@@ -108,7 +109,16 @@ public class CodexScanner implements AgentScanner {
             String command = args.isEmpty() ? null : String.join(" ", args);
             String url = server.getString("url");
             String transport = url != null ? "http" : "stdio";
-            result.add(new McpServer(name, transport, command, url, args, source));
+            Map<String, String> env = new LinkedHashMap<>();
+            TomlTable envTable = server.getTable("env");
+            if (envTable != null) {
+                for (String key : envTable.keySet()) {
+                    Object value = envTable.get(key);
+                    env.put(key, value == null ? "" : String.valueOf(value));
+                }
+            }
+            boolean enabled = !Boolean.FALSE.equals(server.getBoolean("enabled"));
+            result.add(new McpServer(name, transport, command, url, args, env, enabled, source));
         }
         return result;
     }

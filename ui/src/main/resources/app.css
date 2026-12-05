@@ -422,6 +422,12 @@
     -fx-font-size: 10.5px;
 }
 
+.probe-summary {
+    -fx-text-fill: #9AA4B2;
+    -fx-font-size: 10.5px;
+    -fx-padding: 0 4 0 0;
+}
+
 .mcp-table .table-cell.status-ready {
     -fx-text-fill: #5EEAD4;
     -fx-font-weight: bold;
@@ -438,4 +444,14 @@
 
 .mcp-table .table-cell.status-unknown {
     -fx-text-fill: #6E7786;
+}
+
+.mcp-table .table-cell.status-disabled {
+    -fx-text-fill: #4B5563;
+    -fx-font-style: italic;
+}
+
+.mcp-table .table-cell.status-auth {
+    -fx-text-fill: #FBBF24;
+    -fx-font-weight: bold;
 }

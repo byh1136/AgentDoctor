@@ -1,8 +1,11 @@
 package dev.agentdoctor.core.scanner;
 
 import dev.agentdoctor.core.model.AgentEnv;
+import dev.agentdoctor.core.model.McpServer;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -49,6 +52,21 @@ class ClaudeScannerTest {
         assertEquals(1, env.rules().size());
         assertEquals("CLAUDE.md", env.rules().get(0).name());
         assertTrue(env.plugins().stream().anyMatch(p -> p.name().equals("store")));
+    }
+
+    @Test
+    void readsDisabledListAndEnv(@TempDir Path home) throws Exception {
+        Files.writeString(home.resolve(".claude.json"), """
+                {"disabledMcpServers": ["off"],
+                 "mcpServers": {
+                   "off": {"type": "stdio", "command": "cmd", "args": ["/c", "npx"],
+                           "env": {"TOKEN": "abc"}}
+                 }}
+                """);
+        var servers = scanner.scanMcp(home);
+        McpServer off = servers.get(0);
+        assertFalse(off.enabled());
+        assertEquals("abc", off.env().get("TOKEN"));
     }
 
     @Test

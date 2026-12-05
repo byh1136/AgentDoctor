@@ -51,7 +51,7 @@ public class DetailPane extends VBox {
 
         metrics.getChildren().setAll(
                 new MetricCard("Skills", String.valueOf(env.skills().size()), "installed"),
-                new MetricCard("MCP", String.valueOf(env.mcpServers().size()), "configured"),
+                new MetricCard("MCP", enabledMcp(env) + "/" + env.mcpServers().size(), "enabled"),
                 new MetricCard("Rules", String.valueOf(env.rules().size()), "files"),
                 new MetricCard("Plugins", String.valueOf(env.plugins().size()), "installed"),
                 new MetricCard("Hooks", String.valueOf(env.hooks().size()), "events")
@@ -60,12 +60,14 @@ public class DetailPane extends VBox {
         McpTable mcpTable = new McpTable(env.mcpServers(), m -> preview.show(m.sourceFile()));
         Button probeButton = new Button("检测连通性");
         probeButton.getStyleClass().add("btn");
-        Label hint = new Label("会启动 stdio 进程或发起 HTTP 请求，单个超时 3 秒");
+        Label summary = new Label("");
+        summary.getStyleClass().add("probe-summary");
+        Label hint = new Label("只检测已启用的 MCP；会使用配置中的环境变量启动 stdio 进程或发起 HTTP 请求，单个超时 8 秒");
         hint.getStyleClass().add("probe-hint");
-        HBox toolbar = new HBox(10, probeButton, hint);
+        HBox toolbar = new HBox(10, probeButton, summary);
         toolbar.getStyleClass().add("probe-toolbar");
-        probeButton.setOnAction(e -> probeAll(env.mcpServers(), mcpTable, probeButton));
-        VBox mcpBox = new VBox(8, toolbar, mcpTable);
+        probeButton.setOnAction(e -> probeAll(env.mcpServers(), mcpTable, probeButton, summary));
+        VBox mcpBox = new VBox(6, toolbar, hint, mcpTable);
         VBox.setVgrow(mcpTable, Priority.ALWAYS);
 
         tabs.getTabs().setAll(
@@ -93,37 +95,75 @@ public class DetailPane extends VBox {
         );
     }
 
-    private void probeAll(List<McpServer> servers, McpTable table, Button button) {
-        if (servers.isEmpty()) {
+    private void probeAll(List<McpServer> servers, McpTable table, Button button, Label summary) {
+        List<McpServer> targets = servers.stream().filter(McpServer::enabled).toList();
+        int disabled = servers.size() - targets.size();
+        if (targets.isEmpty()) {
+            summary.setText(servers.isEmpty()
+                    ? "没有配置 MCP"
+                    : "全部 " + disabled + " 个 MCP 已在配置中禁用");
             return;
         }
+
         button.setDisable(true);
         button.setText("检测中…");
-        table.resetStatuses(servers, "检测中…");
+        summary.setText("正在检测 " + targets.size() + " 个已启用的 MCP…");
+        table.resetStatuses(targets, "检测中…");
 
         McpProber prober = new McpProber();
         ExecutorService pool = Executors.newFixedThreadPool(
-                Math.min(4, servers.size()), r -> {
+                Math.min(4, targets.size()), r -> {
                     Thread t = new Thread(r, "mcp-probe");
                     t.setDaemon(true);
                     return t;
                 });
-        AtomicInteger remaining = new AtomicInteger(servers.size());
+        AtomicInteger remaining = new AtomicInteger(targets.size());
+        AtomicInteger ready = new AtomicInteger();
+        AtomicInteger failed = new AtomicInteger();
+        AtomicInteger auth = new AtomicInteger();
 
-        for (McpServer server : servers) {
+        for (McpServer server : targets) {
             pool.submit(() -> {
                 McpProber.ProbeResult result = prober.probe(server);
-                String text = result.status() == McpProber.Status.READY ? "ready" : "unreachable";
+                String text;
+                switch (result.status()) {
+                    case READY -> {
+                        text = "ready";
+                        ready.incrementAndGet();
+                    }
+                    case UNAUTHORIZED -> {
+                        text = "需要授权";
+                        auth.incrementAndGet();
+                    }
+                    case DISABLED -> text = "已禁用";
+                    default -> {
+                        text = "unreachable";
+                        failed.incrementAndGet();
+                    }
+                }
                 Platform.runLater(() -> {
-                    table.setStatus(server.name(), text);
+                    table.setStatus(server.name(), text, result.detail());
                     if (remaining.decrementAndGet() == 0) {
                         button.setDisable(false);
                         button.setText("检测连通性");
+                        StringBuilder summaryText = new StringBuilder(
+                                "就绪 " + ready.get() + " · 失败 " + failed.get());
+                        if (auth.get() > 0) {
+                            summaryText.append(" · 需授权 ").append(auth.get());
+                        }
+                        if (disabled > 0) {
+                            summaryText.append(" · 已禁用 ").append(disabled);
+                        }
+                        summary.setText(summaryText.toString());
                         pool.shutdown();
                     }
                 });
             });
         }
+    }
+
+    private long enabledMcp(AgentEnv env) {
+        return env.mcpServers().stream().filter(McpServer::enabled).count();
     }
 
     private Tab contentTab(String name, javafx.scene.Node content) {

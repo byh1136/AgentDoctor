@@ -13,8 +13,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
 import java.util.Set;
@@ -62,10 +64,26 @@ public class OpencodeScanner implements AgentScanner {
         if (!mcp.isObject()) {
             return result;
         }
-        Iterator<Entry<String, JsonNode>> it = mcp.fields();
+        addServers(mcp, result, config);
+        return result;
+    }
+
+    private void addServers(JsonNode node, List<McpServer> result, Path config) {
+        Iterator<Entry<String, JsonNode>> it = node.fields();
         while (it.hasNext()) {
             Entry<String, JsonNode> entry = it.next();
             JsonNode v = entry.getValue();
+            if (!v.isObject()) {
+                continue;
+            }
+            // 兼容 mcp.servers.<name> 这种嵌套写法
+            if (entry.getKey().equals("servers") && !v.has("command") && !v.has("url")) {
+                addServers(v, result, config);
+                continue;
+            }
+            if (!v.has("command") && !v.has("url")) {
+                continue;
+            }
             String transport = v.path("type").asText("stdio");
             List<String> args = new ArrayList<>();
             JsonNode cmd = v.path("command");
@@ -78,9 +96,16 @@ public class OpencodeScanner implements AgentScanner {
             }
             String command = args.isEmpty() ? null : String.join(" ", args);
             String url = v.path("url").asText(null);
-            result.add(new McpServer(entry.getKey(), transport, command, url, args, config));
+            Map<String, String> env = new LinkedHashMap<>();
+            JsonNode envNode = v.path("environment");
+            if (envNode.isObject()) {
+                envNode.fields().forEachRemaining(e -> env.put(e.getKey(), e.getValue().asText("")));
+            }
+            boolean enabled = !v.path("disabled").asBoolean(false)
+                    && v.path("enabled").asBoolean(true);
+            result.add(new McpServer(entry.getKey(), transport, command, url,
+                    args, env, enabled, config));
         }
-        return result;
     }
 
     List<Skill> scanSkills(Path home) {

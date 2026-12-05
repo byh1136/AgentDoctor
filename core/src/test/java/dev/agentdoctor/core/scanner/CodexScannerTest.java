@@ -4,8 +4,10 @@ import dev.agentdoctor.core.model.AgentEnv;
 import dev.agentdoctor.core.model.McpServer;
 import dev.agentdoctor.core.model.Plugin;
 import org.junit.jupiter.api.Test;
+import org.tomlj.Toml;
 
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,6 +35,23 @@ class CodexScannerTest {
         Plugin plugin = env.plugins().get(0);
         assertEquals("demo", plugin.name());
         assertEquals("openai-bundled", plugin.source());
+    }
+
+    @Test
+    void readsEnabledFlagAndEnv() {
+        var toml = Toml.parse("""
+                [mcp_servers.off]
+                command = "cmd"
+                enabled = false
+
+                [mcp_servers.off.env]
+                TOKEN = "abc"
+                """);
+        List<McpServer> servers = scanner.scanMcp(toml, Path.of("."));
+        McpServer off = servers.stream().filter(m -> m.name().equals("off"))
+                .findFirst().orElseThrow();
+        assertFalse(off.enabled());
+        assertEquals("abc", off.env().get("TOKEN"));
     }
 
     @Test

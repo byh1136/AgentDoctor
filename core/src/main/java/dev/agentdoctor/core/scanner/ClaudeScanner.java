@@ -13,14 +13,15 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.Set;
 import java.util.stream.Stream;
-import java.util.stream.StreamSupport;
 
 public class ClaudeScanner implements AgentScanner {
 
@@ -86,6 +87,13 @@ public class ClaudeScanner implements AgentScanner {
         try {
             JsonNode root = mapper.readTree(file.toFile());
             JsonNode servers = root.path("mcpServers");
+            Set<String> disabledNames = new HashSet<>();
+            JsonNode disabled = root.path("disabledMcpServers");
+            if (disabled.isArray()) {
+                for (JsonNode name : disabled) {
+                    disabledNames.add(name.asText());
+                }
+            }
             List<McpServer> result = new ArrayList<>();
             if (servers.isObject()) {
                 Iterator<Entry<String, JsonNode>> it = servers.fields();
@@ -104,7 +112,11 @@ public class ClaudeScanner implements AgentScanner {
                     }
                     String command = args.isEmpty() ? null : String.join(" ", args);
                     String url = v.path("url").asText(null);
-                    result.add(new McpServer(entry.getKey(), transport, command, url, args, file));
+                    Map<String, String> env = readEnv(v.path("env"));
+                    boolean enabled = !disabledNames.contains(entry.getKey())
+                            && !v.path("disabled").asBoolean(false);
+                    result.add(new McpServer(entry.getKey(), transport, command, url,
+                            args, env, enabled, file));
                 }
             }
             return result;
@@ -113,13 +125,13 @@ public class ClaudeScanner implements AgentScanner {
         }
     }
 
-    private String joinCommand(String command, JsonNode args) {
-        if (!args.isArray() || args.isEmpty()) {
-            return command;
+    private Map<String, String> readEnv(JsonNode node) {
+        if (node == null || !node.isObject()) {
+            return Map.of();
         }
-        return command + " " + StreamSupport.stream(args.spliterator(), false)
-                .map(JsonNode::asText)
-                .collect(Collectors.joining(" "));
+        Map<String, String> env = new LinkedHashMap<>();
+        node.fields().forEachRemaining(e -> env.put(e.getKey(), e.getValue().asText("")));
+        return env;
     }
 
     List<ConfigFile> scanRules(Path home) {
