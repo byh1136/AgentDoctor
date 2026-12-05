@@ -1,0 +1,56 @@
+.app-root {
+    -fx-background-color: #0A0C0E;
+    -fx-font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+.brand {
+    -fx-text-fill: #C9F26B;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.topbar {
+    -fx-padding: 14 18 14 18;
+    -fx-border-color: transparent transparent #232A31 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.agent-list {
+    -fx-background-color: #0F1216;
+    -fx-pref-width: 260;
+    -fx-border-color: transparent #232A31 transparent transparent;
+    -fx-border-width: 0 1 0 0;
+}
+.agent-row {
+    -fx-padding: 8 10 8 10;
+}
+.agent-name {
+    -fx-text-fill: #EDEFF2;
+    -fx-font-size: 13px;
+}
+.agent-count {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 11px;
+}
+.agent-dot {
+    -fx-text-fill: #5EE08A;
+    -fx-font-size: 10px;
+}
+.agent-dot-off {
+    -fx-text-fill: #3A424C;
+}
+.detail {
+    -fx-padding: 22 26 22 26;
+}
+.detail-title {
+    -fx-text-fill: #EDEFF2;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+.detail-path {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 12px;
+}
+.placeholder {
+    -fx-text-fill: #6C747F;
+    -fx-font-size: 14px;
+}
