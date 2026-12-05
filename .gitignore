@@ -1,0 +1,34 @@
+# Java / Maven
+target/
+*.class
+*.jar
+!/.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.code-workspace
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# Build output
+dist/
+out/
+build/
+*.exe
+*.msi
+*.zip
+
+# Logs
+*.log
+logs/
+
+# Local env
+.env
+.env.local
