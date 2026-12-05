@@ -1,14 +1,22 @@
 package dev.agentdoctor.ui.view;
 
+import dev.agentdoctor.core.detect.DuplicateDetector;
+import dev.agentdoctor.core.detect.McpConflictDetector;
+import dev.agentdoctor.core.export.JsonExporter;
 import dev.agentdoctor.core.model.AgentEnv;
+import dev.agentdoctor.core.model.Findings;
 import dev.agentdoctor.core.service.ScanService;
 import javafx.collections.FXCollections;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.stage.FileChooser;
 
 import java.nio.file.Path;
+import java.util.List;
 
 public class MainView {
 
@@ -29,7 +37,15 @@ public class MainView {
 
         Label brand = new Label("AGENT DOCTOR");
         brand.getStyleClass().add("brand");
-        VBox top = new VBox(brand);
+        Button rescanBtn = new Button("重新扫描");
+        rescanBtn.getStyleClass().add("btn");
+        rescanBtn.setOnAction(e -> rescan());
+        Button exportBtn = new Button("导出 JSON");
+        exportBtn.getStyleClass().add("btn-primary");
+        exportBtn.setOnAction(e -> exportJson());
+        HBox spacer = new HBox();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox top = new HBox(10, brand, spacer, rescanBtn, exportBtn);
         top.getStyleClass().add("topbar");
         root.setTop(top);
 
@@ -45,9 +61,17 @@ public class MainView {
     }
 
     private void rescan() {
-        var agents = service.scanAll(home);
-        agentList.setItems(FXCollections.observableArrayList(agents));
-        agentList.getSelectionModel().selectFirst();
+        javafx.concurrent.Task<List<AgentEnv>> task = new javafx.concurrent.Task<>() {
+            @Override
+            protected List<AgentEnv> call() {
+                return service.scanAll(home);
+            }
+        };
+        task.setOnSucceeded(e -> {
+            agentList.setItems(FXCollections.observableArrayList(task.getValue()));
+            agentList.getSelectionModel().selectFirst();
+        });
+        new Thread(task, "rescan").start();
     }
 
     private void showAgent(AgentEnv env) {
@@ -55,6 +79,31 @@ public class MainView {
             return;
         }
         root.setCenter(new DetailPane(env));
+    }
+
+    private void exportJson() {
+        List<AgentEnv> agents = agentList.getItems();
+        Findings findings = new Findings(
+                new DuplicateDetector().detect(agents),
+                new McpConflictDetector().detect(agents));
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("导出扫描报告");
+        chooser.setInitialFileName("agentdoctor-report.json");
+        chooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("JSON", "*.json"));
+        var file = chooser.showSaveDialog(root.getScene().getWindow());
+        if (file == null) {
+            return;
+        }
+        try {
+            new JsonExporter().export(Path.of(file.toURI()), agents, findings);
+        } catch (Exception ex) {
+            javafx.scene.control.Alert alert =
+                    new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.ERROR);
+            alert.setHeaderText("导出失败");
+            alert.setContentText(ex.getMessage());
+            alert.showAndWait();
+        }
     }
 
     public BorderPane root() {

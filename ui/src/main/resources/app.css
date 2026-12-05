@@ -163,3 +163,21 @@
     -fx-font-family: "Consolas", monospace;
     -fx-font-size: 11px;
 }
+.btn {
+    -fx-background-color: #14181D;
+    -fx-text-fill: #A0A8B3;
+    -fx-border-color: #2E363F;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 12 6 12;
+    -fx-cursor: hand;
+}
+.btn-primary {
+    -fx-background-color: #C9F26B;
+    -fx-text-fill: #0A0C0E;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 6 12 6 12;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
