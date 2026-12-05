@@ -58,6 +58,10 @@ public class MainView {
         Label placeholder = new Label("选择一个 Agent 查看配置");
         placeholder.getStyleClass().add("placeholder");
         root.setCenter(placeholder);
+
+        Label status = new Label("只读模式 · 本地扫描 · 不上传数据");
+        status.getStyleClass().add("statusbar");
+        root.setBottom(status);
     }
 
     private void rescan() {

@@ -181,3 +181,59 @@
     -fx-font-weight: bold;
     -fx-cursor: hand;
 }
+
+/* --- final polish (overrides earlier rules) --- */
+.app-root {
+    -fx-font-size: 13px;
+}
+.agent-list .list-cell {
+    -fx-background-color: transparent;
+    -fx-padding: 2 6 2 6;
+}
+.agent-list .list-cell:selected {
+    -fx-background-color: #1A2012;
+    -fx-border-color: transparent transparent transparent #C9F26B;
+    -fx-border-width: 0 0 0 2;
+}
+.agent-list .list-cell:selected .agent-name {
+    -fx-text-fill: #EDEFF2;
+}
+.topbar {
+    -fx-alignment: center-left;
+}
+.detail-title {
+    -fx-font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+}
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: transparent;
+}
+.tab-pane .tab {
+    -fx-background-color: transparent;
+}
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #6C747F;
+    -fx-font-size: 12px;
+}
+.tab-pane .tab:selected .tab-label {
+    -fx-text-fill: #C9F26B;
+}
+.tab-pane .tab:selected {
+    -fx-border-color: transparent transparent #C9F26B transparent;
+    -fx-border-width: 0 0 2 0;
+}
+.split-pane {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.split-pane-divider {
+    -fx-background-color: #232A31;
+    -fx-pref-width: 1;
+}
+.statusbar {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 10px;
+    -fx-padding: 6 16 6 16;
+    -fx-border-color: #232A31 transparent transparent transparent;
+    -fx-border-width: 1 0 0 0;
+}
