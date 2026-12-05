@@ -1,5 +1,6 @@
 package dev.agentdoctor.core.probe;
 
+import dev.agentdoctor.core.AppVersion;
 import dev.agentdoctor.core.model.McpServer;
 
 import java.io.BufferedReader;
@@ -31,7 +32,8 @@ public final class McpProber {
 
     private static final String INIT = "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\","
             + "\"params\":{\"protocolVersion\":\"2024-11-05\",\"capabilities\":{},"
-            + "\"clientInfo\":{\"name\":\"agentdoctor\",\"version\":\"0.1.0\"}}}\n";
+            + "\"clientInfo\":{\"name\":\"agentdoctor\",\"version\":\""
+            + AppVersion.VALUE + "\"}}}\n";
 
     private static final ExecutorService IO = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "mcp-probe-io");

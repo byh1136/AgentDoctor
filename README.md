@@ -79,7 +79,7 @@ powershell -ExecutionPolicy Bypass -File scripts/build-green.ps1
 powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1
 ```
 
-产物：`dist/AgentDoctor-0.1.0.exe`
+产物：`dist/AgentDoctor-0.1.3.exe`
 
 ## 技术栈
 
