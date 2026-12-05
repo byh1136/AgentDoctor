@@ -19,6 +19,10 @@
 - **本地**：不联网、不上传任何数据
 - **可导出**：扫描结果可导出 JSON，便于分享和 diff
 
+## 关于未签名 exe
+
+本项目暂未购买代码签名证书。首次运行或安装时，Windows SmartScreen 可能提示「Windows 已保护你的电脑」，点击「更多信息 → 仍要运行」即可。源码完全公开，可自行编译校验。
+
 ## 第一版范围
 
 - 支持 Agent：Claude Code、Codex、OpenCode
@@ -48,6 +52,23 @@ powershell -ExecutionPolicy Bypass -File scripts/build-green.ps1
 ```
 
 产物：`dist/AgentDoctor/AgentDoctor.exe`
+
+## 安装包
+
+需要额外安装 [WiX Toolset 3.x](https://wixtoolset.org/) 并加入 PATH。
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-installer.ps1
+```
+
+产物：`dist/AgentDoctor-0.1.0.exe`
+
+## 发布检查
+
+- [ ] 绿色版和安装包都能启动
+- [ ] README 写明未签名 exe 可能触发 SmartScreen
+- [ ] Release 附 SHA256：`Get-FileHash dist/AgentDoctor-0.1.0.exe -Algorithm SHA256`
+- [ ] 标注支持的 Agent 版本
 
 ## 文档
 
