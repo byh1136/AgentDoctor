@@ -6,7 +6,6 @@ import javafx.collections.FXCollections;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
 import java.nio.file.Path;
@@ -55,15 +54,7 @@ public class MainView {
         if (env == null) {
             return;
         }
-        VBox detail = new VBox(12);
-        detail.getStyleClass().add("detail");
-        Label title = new Label(env.displayName());
-        title.getStyleClass().add("detail-title");
-        Label path = new Label(env.root().toString());
-        path.getStyleClass().add("detail-path");
-        detail.getChildren().addAll(title, path);
-        VBox.setVgrow(detail, Priority.ALWAYS);
-        root.setCenter(detail);
+        root.setCenter(new DetailPane(env));
     }
 
     public BorderPane root() {

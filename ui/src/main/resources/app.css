@@ -54,3 +54,37 @@
     -fx-text-fill: #6C747F;
     -fx-font-size: 14px;
 }
+
+.metric-row {
+    -fx-padding: 4 0 4 0;
+}
+.metric-card {
+    -fx-background-color: #0F1216;
+    -fx-border-color: #232A31;
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-padding: 14 18 12 18;
+    -fx-pref-width: 150;
+}
+.metric-title {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 10px;
+}
+.metric-value {
+    -fx-text-fill: #EDEFF2;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 26px;
+    -fx-font-weight: bold;
+}
+.metric-sub {
+    -fx-text-fill: #6C747F;
+    -fx-font-size: 11px;
+}
+.category-tabs .tab {
+    -fx-background-color: transparent;
+}
+.category-tabs .tab:selected .tab-label {
+    -fx-text-fill: #C9F26B;
+}
