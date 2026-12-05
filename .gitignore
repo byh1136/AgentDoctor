@@ -29,6 +29,9 @@ build/
 *.log
 logs/
 
+# Internal planning and development notes
+docs/
+
 # Local env
 .env
 .env.local
