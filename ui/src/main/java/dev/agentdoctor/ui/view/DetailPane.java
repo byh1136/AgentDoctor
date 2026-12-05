@@ -81,7 +81,8 @@ public class DetailPane extends VBox {
                 metric(new MetricCard("Hooks", String.valueOf(env.hooks().size()), "个事件"))
         );
 
-        McpTable mcpTable = new McpTable(env.mcpServers(), m -> preview.show(m.sourceFile()));
+        McpTable mcpTable = new McpTable(env.mcpServers(), m -> preview.show(
+                ItemDescriptionCatalog.mcp(m.name(), m.transport()), m.sourceFile()));
         Button probeButton = new Button("检测连通性");
         probeButton.getStyleClass().add("btn");
         probeButton.setDisable(env.mcpServers().isEmpty());
@@ -109,25 +110,28 @@ public class DetailPane extends VBox {
 
         tabs.getTabs().setAll(
                 contentTab("MCP", mcpBox),
-                contentTab("Skills", new SkillsPane(env.skills(), s -> preview.show(s.path()))),
+                contentTab("Skills", new SkillsPane(env.skills(), s -> preview.show(
+                        ItemDescriptionCatalog.skill(s.name(), s.description()), s.path()))),
                 contentTab("规则", new SimpleListPane<>(
                         env.rules(),
                         f -> f.name(),
                         f -> f.path().toString(),
                         "没有规则文件",
-                        f -> preview.show(f.path()))),
+                        f -> preview.show(new ItemDescriptionCatalog.Description(
+                                "规则", f.name(), "为 Agent 提供全局行为约束和工作规则。",
+                                List.of("影响 Agent 的回答和操作方式", "点击下方查看规则原文")), f.path()))),
                 contentTab("插件", new SimpleListPane<>(
                         env.plugins(),
                         p -> p.name(),
                         p -> p.source(),
                         "没有插件",
-                        p -> preview.show(p.path()))),
+                        p -> preview.show(ItemDescriptionCatalog.plugin(p.name(), p.source()), p.path()))),
                 contentTab("Hook", new SimpleListPane<>(
                         env.hooks(),
                         h -> h.event(),
                         h -> h.command(),
                         "没有 hook",
-                        h -> preview.show(h.sourceFile())))
+                        h -> preview.show(ItemDescriptionCatalog.hook(h.event(), h.matcher(), h.command()), h.sourceFile())))
         );
     }
 
