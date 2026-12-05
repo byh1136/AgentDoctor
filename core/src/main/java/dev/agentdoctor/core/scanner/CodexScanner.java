@@ -95,14 +95,20 @@ public class CodexScanner implements AgentScanner {
         for (String name : table.keySet()) {
             TomlTable server = table.getTable(name);
             if (server == null) continue;
-            String command = server.getString("command");
-            if (command != null && server.getArray("args") != null) {
-                command = command + " " + server.getArray("args").toList().stream()
-                        .map(String::valueOf).collect(Collectors.joining(" "));
+            List<String> args = new ArrayList<>();
+            String base = server.getString("command");
+            if (base != null) {
+                args.add(base);
             }
+            if (server.getArray("args") != null) {
+                for (Object arg : server.getArray("args").toList()) {
+                    args.add(String.valueOf(arg));
+                }
+            }
+            String command = args.isEmpty() ? null : String.join(" ", args);
             String url = server.getString("url");
             String transport = url != null ? "http" : "stdio";
-            result.add(new McpServer(name, transport, command, url, source));
+            result.add(new McpServer(name, transport, command, url, args, source));
         }
         return result;
     }

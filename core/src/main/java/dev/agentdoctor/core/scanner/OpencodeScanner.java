@@ -67,16 +67,18 @@ public class OpencodeScanner implements AgentScanner {
             Entry<String, JsonNode> entry = it.next();
             JsonNode v = entry.getValue();
             String transport = v.path("type").asText("stdio");
-            String command = null;
+            List<String> args = new ArrayList<>();
             JsonNode cmd = v.path("command");
             if (cmd.isArray()) {
-                command = StreamSupport.stream(cmd.spliterator(), false)
-                        .map(JsonNode::asText).collect(Collectors.joining(" "));
+                for (JsonNode arg : cmd) {
+                    args.add(arg.asText());
+                }
             } else if (cmd.isTextual()) {
-                command = cmd.asText();
+                args.add(cmd.asText());
             }
+            String command = args.isEmpty() ? null : String.join(" ", args);
             String url = v.path("url").asText(null);
-            result.add(new McpServer(entry.getKey(), transport, command, url, config));
+            result.add(new McpServer(entry.getKey(), transport, command, url, args, config));
         }
         return result;
     }

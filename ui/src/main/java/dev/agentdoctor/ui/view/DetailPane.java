@@ -1,7 +1,11 @@
 package dev.agentdoctor.ui.view;
 
 import dev.agentdoctor.core.model.AgentEnv;
+import dev.agentdoctor.core.model.McpServer;
+import dev.agentdoctor.core.probe.McpProber;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
@@ -9,6 +13,11 @@ import javafx.scene.control.TabPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class DetailPane extends VBox {
 
@@ -48,9 +57,19 @@ public class DetailPane extends VBox {
                 new MetricCard("Hooks", String.valueOf(env.hooks().size()), "events")
         );
 
+        McpTable mcpTable = new McpTable(env.mcpServers(), m -> preview.show(m.sourceFile()));
+        Button probeButton = new Button("检测连通性");
+        probeButton.getStyleClass().add("btn");
+        Label hint = new Label("会启动 stdio 进程或发起 HTTP 请求，单个超时 3 秒");
+        hint.getStyleClass().add("probe-hint");
+        HBox toolbar = new HBox(10, probeButton, hint);
+        toolbar.getStyleClass().add("probe-toolbar");
+        probeButton.setOnAction(e -> probeAll(env.mcpServers(), mcpTable, probeButton));
+        VBox mcpBox = new VBox(8, toolbar, mcpTable);
+        VBox.setVgrow(mcpTable, Priority.ALWAYS);
+
         tabs.getTabs().setAll(
-                contentTab("MCP", new McpTable(env.mcpServers(),
-                        m -> preview.show(m.sourceFile()))),
+                contentTab("MCP", mcpBox),
                 contentTab("Skills", new SkillsPane(env.skills(),
                         s -> preview.show(s.path()))),
                 contentTab("规则", new SimpleListPane<>(
@@ -72,6 +91,39 @@ public class DetailPane extends VBox {
                         "没有 hook",
                         h -> preview.show(h.sourceFile())))
         );
+    }
+
+    private void probeAll(List<McpServer> servers, McpTable table, Button button) {
+        if (servers.isEmpty()) {
+            return;
+        }
+        button.setDisable(true);
+        button.setText("检测中…");
+        table.resetStatuses(servers, "检测中…");
+
+        McpProber prober = new McpProber();
+        ExecutorService pool = Executors.newFixedThreadPool(
+                Math.min(4, servers.size()), r -> {
+                    Thread t = new Thread(r, "mcp-probe");
+                    t.setDaemon(true);
+                    return t;
+                });
+        AtomicInteger remaining = new AtomicInteger(servers.size());
+
+        for (McpServer server : servers) {
+            pool.submit(() -> {
+                McpProber.ProbeResult result = prober.probe(server);
+                String text = result.status() == McpProber.Status.READY ? "ready" : "unreachable";
+                Platform.runLater(() -> {
+                    table.setStatus(server.name(), text);
+                    if (remaining.decrementAndGet() == 0) {
+                        button.setDisable(false);
+                        button.setText("检测连通性");
+                        pool.shutdown();
+                    }
+                });
+            });
+        }
     }
 
     private Tab contentTab(String name, javafx.scene.Node content) {

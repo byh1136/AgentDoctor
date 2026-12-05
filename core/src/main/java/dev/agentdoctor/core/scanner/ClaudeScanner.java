@@ -93,12 +93,18 @@ public class ClaudeScanner implements AgentScanner {
                     Entry<String, JsonNode> entry = it.next();
                     JsonNode v = entry.getValue();
                     String transport = v.path("type").asText("stdio");
-                    String command = null;
+                    List<String> args = new ArrayList<>();
                     if (v.path("command").isTextual()) {
-                        command = joinCommand(v.path("command").asText(), v.path("args"));
+                        args.add(v.path("command").asText());
                     }
+                    if (v.path("args").isArray()) {
+                        for (JsonNode arg : v.path("args")) {
+                            args.add(arg.asText());
+                        }
+                    }
+                    String command = args.isEmpty() ? null : String.join(" ", args);
                     String url = v.path("url").asText(null);
-                    result.add(new McpServer(entry.getKey(), transport, command, url, file));
+                    result.add(new McpServer(entry.getKey(), transport, command, url, args, file));
                 }
             }
             return result;
