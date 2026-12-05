@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "pre_tool_use": [
+      {
+        "matcher": "Bash",
+        "command": "echo codex-hook"
+      }
+    ]
+  }
+}

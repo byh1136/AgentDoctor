@@ -34,4 +34,17 @@ class CodexScannerTest {
         assertEquals("demo", plugin.name());
         assertEquals("openai-bundled", plugin.source());
     }
+
+    @Test
+    void readsSkillsRulesAndHooks() throws Exception {
+        Path home = Path.of("src/test/resources/fixtures/codex");
+        AgentEnv env = scanner.scan(home);
+        assertEquals(1, env.skills().size());
+        assertEquals("demo", env.skills().get(0).name());
+        assertEquals(1, env.rules().size());
+        assertEquals("AGENTS.md", env.rules().get(0).name());
+        assertEquals(1, env.hooks().size());
+        assertEquals("pre_tool_use", env.hooks().get(0).event());
+        assertEquals("echo codex-hook", env.hooks().get(0).command());
+    }
 }
