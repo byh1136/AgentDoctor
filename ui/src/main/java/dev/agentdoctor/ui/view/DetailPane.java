@@ -44,9 +44,21 @@ public class DetailPane extends VBox {
         tabs.getTabs().setAll(
                 contentTab("MCP", new McpTable(env.mcpServers())),
                 contentTab("Skills", new SkillsPane(env.skills())),
-                contentTab("规则", new Label(env.rules().size() + " 个文件")),
-                contentTab("插件", new Label(env.plugins().size() + " 个插件")),
-                contentTab("Hook", new Label(env.hooks().size() + " 个 hook"))
+                contentTab("规则", new SimpleListPane<>(
+                        env.rules(),
+                        f -> f.name(),
+                        f -> f.path().toString(),
+                        "没有规则文件")),
+                contentTab("插件", new SimpleListPane<>(
+                        env.plugins(),
+                        p -> p.name(),
+                        p -> p.source(),
+                        "没有插件")),
+                contentTab("Hook", new SimpleListPane<>(
+                        env.hooks(),
+                        h -> h.event(),
+                        h -> h.command(),
+                        "没有 hook"))
         );
     }
 

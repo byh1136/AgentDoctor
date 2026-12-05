@@ -128,3 +128,21 @@
     -fx-text-fill: #6C747F;
     -fx-font-size: 11px;
 }
+.simple-list {
+    -fx-background-color: #0F1216;
+    -fx-border-color: #232A31;
+    -fx-border-radius: 10;
+    -fx-padding: 8;
+}
+.simple-list .list-view {
+    -fx-background-color: transparent;
+}
+.row-primary {
+    -fx-text-fill: #EDEFF2;
+    -fx-font-size: 12px;
+}
+.row-secondary {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 10px;
+}
