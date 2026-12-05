@@ -41,4 +41,13 @@ class ClaudeScannerTest {
         assertEquals("http", env.mcpServers().get(1).transport());
         assertEquals("https://mcp.context7.com/mcp", env.mcpServers().get(1).url());
     }
+
+    @Test
+    void readsRulesAndPlugins() throws Exception {
+        Path home = Path.of("src/test/resources/fixtures/claude");
+        AgentEnv env = scanner.scan(home);
+        assertEquals(1, env.rules().size());
+        assertEquals("CLAUDE.md", env.rules().get(0).name());
+        assertTrue(env.plugins().stream().anyMatch(p -> p.name().equals("store")));
+    }
 }

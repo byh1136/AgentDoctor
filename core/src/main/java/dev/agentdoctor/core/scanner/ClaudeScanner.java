@@ -3,7 +3,9 @@ package dev.agentdoctor.core.scanner;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import dev.agentdoctor.core.model.AgentEnv;
+import dev.agentdoctor.core.model.ConfigFile;
 import dev.agentdoctor.core.model.McpServer;
+import dev.agentdoctor.core.model.Plugin;
 import dev.agentdoctor.core.model.Skill;
 
 import java.io.IOException;
@@ -37,7 +39,8 @@ public class ClaudeScanner implements AgentScanner {
     @Override
     public AgentEnv scan(Path home) {
         return new AgentEnv(agentId(), displayName(), home, true,
-                scanSkills(home), scanMcp(home), List.of(), List.of(), List.of(), List.of());
+                scanSkills(home), scanMcp(home), scanRules(home),
+                scanPlugins(home), List.of(), List.of());
     }
 
     AgentEnv scanSkillsOnly(Path home) {
@@ -110,5 +113,32 @@ public class ClaudeScanner implements AgentScanner {
         return command + " " + StreamSupport.stream(args.spliterator(), false)
                 .map(JsonNode::asText)
                 .collect(Collectors.joining(" "));
+    }
+
+    List<ConfigFile> scanRules(Path home) {
+        Path md = home.resolve(".claude/CLAUDE.md");
+        if (!Files.isRegularFile(md)) {
+            return List.of();
+        }
+        try {
+            return List.of(new ConfigFile("CLAUDE.md", md,
+                    Files.size(md), Files.getLastModifiedTime(md).toInstant()));
+        } catch (IOException e) {
+            return List.of();
+        }
+    }
+
+    List<Plugin> scanPlugins(Path home) {
+        Path dir = home.resolve(".claude/plugins");
+        if (!Files.isDirectory(dir)) {
+            return List.of();
+        }
+        List<Plugin> result = new ArrayList<>();
+        try (Stream<Path> stream = Files.list(dir)) {
+            stream.filter(Files::isDirectory)
+                    .forEach(p -> result.add(new Plugin(p.getFileName().toString(), "claude", p)));
+        } catch (IOException ignored) {
+        }
+        return result;
     }
 }
