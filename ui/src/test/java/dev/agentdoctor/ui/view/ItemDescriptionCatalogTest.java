@@ -23,4 +23,13 @@ class ItemDescriptionCatalogTest {
         assertTrue(description.summary().contains("扩展"));
         assertTrue(description.details().size() >= 1);
     }
+
+    @Test
+    void translatesKnownSkillDescriptionToChinese() {
+        ItemDescriptionCatalog.Description description =
+                ItemDescriptionCatalog.skill("brainstorming", "You MUST use this before creative work");
+
+        assertTrue(description.summary().contains("设计"));
+        assertTrue(description.summary().matches(".*[\\u4e00-\\u9fff].*"));
+    }
 }

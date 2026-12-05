@@ -39,7 +39,7 @@ public class SkillsPane extends ScrollPane {
             name.setMaxWidth(Double.MAX_VALUE);
             name.setTooltip(new Tooltip(skill.name()));
 
-            String description = skill.description() == null ? "" : skill.description();
+            String description = ItemDescriptionCatalog.skill(skill.name(), skill.description()).summary();
             String shown = description.length() > MAX_DESC_CHARS
                     ? description.substring(0, MAX_DESC_CHARS).stripTrailing() + "…"
                     : description;

@@ -69,7 +69,7 @@ mvn -q -DskipTests package
 powershell -ExecutionPolicy Bypass -File scripts/build-green.ps1
 ```
 
-产物：`dist/AgentDoctor/AgentDoctor.exe`
+产物：`dist/AgentDoctor-local/AgentDoctor/AgentDoctor.exe`。后续本地重新打包会复用并更新这个目录。
 
 ### 安装包
 

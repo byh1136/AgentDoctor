@@ -46,9 +46,32 @@ public final class ItemDescriptionCatalog {
     }
 
     public static Description skill(String name, String existingDescription) {
-        String summary = existingDescription == null || existingDescription.isBlank()
-                ? "为 Agent 提供一组可复用的工作方法、约束和操作指南。"
-                : existingDescription.trim();
+        String summary = switch (normalize(name)) {
+            case "brainstorming" -> "在开始创意工作或功能开发前，帮助明确需求、比较方案并形成设计。";
+            case "dispatching-parallel-agents" -> "在多个相互独立的任务之间分配工作，提高并行处理效率。";
+            case "docx", "documents:documents" -> "读取、创建和编辑 Word 文档，支持样式、批注和修订。";
+            case "executing-plans" -> "按照已经批准的实施计划逐项执行，并在阶段之间进行验证。";
+            case "find-skills" -> "根据用户需求查找、推荐和安装合适的技能。";
+            case "finishing-a-development-branch" -> "开发完成后，协助选择合并、提交 PR、保留或清理分支。";
+            case "frontend-design" -> "设计和实现具有明确视觉风格、可用性和完成度的前端界面。";
+            case "orca-computer-use" -> "通过 Orca 控制桌面应用和外部浏览器，完成需要 GUI 的操作。";
+            case "orchestration" -> "拆分并协调多个 Agent 或工作区，管理并行任务和依赖关系。";
+            case "pdf", "pdf:pdf" -> "读取、提取、创建、合并、拆分和检查 PDF 文件。";
+            case "pptx" -> "创建、编辑和分析 PowerPoint 演示文稿。";
+            case "receiving-code-review" -> "审慎分析代码评审意见，验证其技术合理性后再决定是否修改。";
+            case "requesting-code-review" -> "在重要改动或合并前请求代码复查，确认实现满足要求。";
+            case "skill-creator" -> "创建、修改、评估和优化可复用的 Agent 技能。";
+            case "subagent-driven-development" -> "按照实施计划把独立任务交给子 Agent，并逐项复查结果。";
+            case "systematic-debugging" -> "遇到 bug、测试失败或异常行为时，先定位根因再修复。";
+            case "test-driven-development" -> "先编写会失败的测试，再实现最小代码使测试通过。";
+            case "using-git-worktrees" -> "为需要隔离的功能工作创建和管理 Git worktree。";
+            case "using-superpowers" -> "在开始任务时检查并按要求加载适用技能和工作流程。";
+            case "verification-before-completion" -> "在声称完成、修复或通过前，运行新鲜验证并依据证据结论。";
+            case "writing-plans" -> "把需求拆解为可执行的实现计划，并明确文件、步骤和验证方式。";
+            case "writing-skills" -> "创建、编辑和验证技能说明及其配套资源。";
+            case "xlsx" -> "创建、编辑、分析和可视化 Excel、CSV、TSV 等表格文件。";
+            default -> "为 Agent 提供一组可复用的工作方法、约束和操作指南。";
+        };
         return description("Skill", name, summary,
                 "在满足触发条件时提供专门的工作流程", "通常通过 SKILL.md 维护", "点击后可查看原文");
     }

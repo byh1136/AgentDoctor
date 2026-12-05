@@ -9,6 +9,11 @@ $libs = Join-Path $root 'ui/target/libs'
 Copy-Item (Join-Path $root 'ui/target/agentdoctor-ui-0.1.0.jar') $libs -Force
 Copy-Item (Join-Path $root 'core/target/agentdoctor-core-0.1.0.jar') $libs -Force
 
+$dest = Join-Path $root 'dist/AgentDoctor-local'
+if (Test-Path -LiteralPath $dest) {
+  Remove-Item -LiteralPath $dest -Recurse -Force
+}
+
 jpackage `
   --type app-image `
   --name AgentDoctor `
@@ -17,6 +22,6 @@ jpackage `
   --main-class dev.agentdoctor.ui.MainApp `
   --module-path $libs `
   --add-modules javafx.controls,javafx.graphics,javafx.base `
-  --dest (Join-Path $root 'dist')
+  --dest $dest
 
-Write-Host "Green build at dist/AgentDoctor"
+Write-Host "Green build at dist/AgentDoctor-local/AgentDoctor"
