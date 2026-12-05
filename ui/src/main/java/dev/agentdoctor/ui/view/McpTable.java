@@ -15,15 +15,18 @@ public class McpTable extends TableView<McpServer> {
 
         TableColumn<McpServer, String> name = new TableColumn<>("名称");
         name.setCellValueFactory(c -> new SimpleStringProperty(c.getValue().name()));
+        name.setPrefWidth(170);
 
         TableColumn<McpServer, String> transport = new TableColumn<>("传输");
         transport.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().transport() == null ? "" : c.getValue().transport()));
+        transport.setPrefWidth(80);
 
         TableColumn<McpServer, String> command = new TableColumn<>("命令 / URL");
         command.setCellValueFactory(c -> new SimpleStringProperty(
                 c.getValue().command() != null ? c.getValue().command()
                         : String.valueOf(c.getValue().url())));
+        command.setPrefWidth(420);
 
         getColumns().addAll(name, transport, command);
         getItems().setAll(servers);

@@ -159,9 +159,58 @@
 }
 .preview-area {
     -fx-control-inner-background: #0B0E11;
+    -fx-background-color: #0B0E11;
     -fx-text-fill: #A0A8B3;
     -fx-font-family: "Consolas", monospace;
     -fx-font-size: 11px;
+    -fx-border-color: #232A31;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+.preview-area .content {
+    -fx-background-color: #0B0E11;
+}
+.preview-area .scroll-pane,
+.preview-area .scroll-pane .viewport {
+    -fx-background-color: #0B0E11;
+}
+
+/* TableView deep dark styling */
+.mcp-table .virtual-flow,
+.mcp-table .virtual-flow .clipped-container,
+.mcp-table .virtual-flow .sheet {
+    -fx-background-color: #0F1216;
+}
+.mcp-table .table-row-cell {
+    -fx-background-color: #0F1216;
+    -fx-border-color: transparent transparent #1B2128 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.mcp-table .table-row-cell:odd {
+    -fx-background-color: #0D1014;
+}
+.mcp-table .table-row-cell:selected {
+    -fx-background-color: #1C2410;
+}
+.mcp-table .table-row-cell:selected .table-cell {
+    -fx-text-fill: #EDEFF2;
+}
+.mcp-table .column-header,
+.mcp-table .column-header-background,
+.mcp-table .filler {
+    -fx-background-color: #12161B;
+}
+.mcp-table .column-header {
+    -fx-border-color: transparent transparent #232A31 transparent;
+    -fx-border-width: 0 0 1 0;
+}
+.mcp-table .table-cell {
+    -fx-text-fill: #A0A8B3;
+    -fx-border-color: transparent;
+}
+.mcp-table .scroll-bar,
+.mcp-table .scroll-bar .track {
+    -fx-background-color: #0B0E11;
 }
 .btn {
     -fx-background-color: #14181D;
