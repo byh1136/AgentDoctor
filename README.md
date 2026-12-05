@@ -33,6 +33,22 @@
 - Maven（多模块：`core` + `ui`）
 - Jackson（JSON）、tomlj（TOML）
 
+## 构建
+
+需要 JDK 21、Maven。
+
+```bash
+mvn -q -DskipTests package
+```
+
+### 绿色版
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/build-green.ps1
+```
+
+产物：`dist/AgentDoctor/AgentDoctor.exe`
+
 ## 文档
 
 - [设计文档](docs/superpowers/specs/2026-12-05-agentdoctor-design.md)
