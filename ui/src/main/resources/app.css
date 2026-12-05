@@ -88,3 +88,43 @@
 .category-tabs .tab:selected .tab-label {
     -fx-text-fill: #C9F26B;
 }
+
+.mcp-table {
+    -fx-background-color: #0F1216;
+    -fx-border-color: #232A31;
+    -fx-border-radius: 10;
+}
+.mcp-table .column-header-background {
+    -fx-background-color: #12161B;
+}
+.mcp-table .column-header .label {
+    -fx-text-fill: #6C747F;
+    -fx-font-family: "Consolas", monospace;
+    -fx-font-size: 10px;
+}
+.mcp-table .table-cell {
+    -fx-text-fill: #A0A8B3;
+    -fx-font-size: 12px;
+}
+.skills-grid {
+    -fx-background-color: #0F1216;
+    -fx-border-color: #232A31;
+    -fx-border-radius: 10;
+}
+.skill-card {
+    -fx-background-color: #14181D;
+    -fx-border-color: #232A31;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 12 14 12 14;
+    -fx-pref-width: 220;
+}
+.skill-name {
+    -fx-text-fill: #EDEFF2;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+}
+.skill-desc {
+    -fx-text-fill: #6C747F;
+    -fx-font-size: 11px;
+}

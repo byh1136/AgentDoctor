@@ -42,18 +42,18 @@ public class DetailPane extends VBox {
         );
 
         tabs.getTabs().setAll(
-                tab("MCP", env.mcpServers().size()),
-                tab("Skills", env.skills().size()),
-                tab("规则", env.rules().size()),
-                tab("插件", env.plugins().size()),
-                tab("Hook", env.hooks().size())
+                contentTab("MCP", new McpTable(env.mcpServers())),
+                contentTab("Skills", new SkillsPane(env.skills())),
+                contentTab("规则", new Label(env.rules().size() + " 个文件")),
+                contentTab("插件", new Label(env.plugins().size() + " 个插件")),
+                contentTab("Hook", new Label(env.hooks().size() + " 个 hook"))
         );
     }
 
-    private Tab tab(String name, int count) {
-        Tab t = new Tab(name + " (" + count + ")");
+    private Tab contentTab(String name, javafx.scene.Node content) {
+        Tab t = new Tab(name);
         t.setClosable(false);
-        t.setContent(new Label("待实现"));
+        t.setContent(content);
         return t;
     }
 }
