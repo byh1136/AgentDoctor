@@ -1,8 +1,10 @@
 package dev.agentdoctor.ui.view;
 
 import dev.agentdoctor.core.model.AgentEnv;
+import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
@@ -21,6 +23,7 @@ public class AgentListCell extends ListCell<AgentEnv> {
         VBox text = new VBox(2, name);
         HBox.setHgrow(text, Priority.ALWAYS);
         root.getChildren().addAll(dot, text, count);
+        root.setAlignment(Pos.CENTER_LEFT);
         root.getStyleClass().add("agent-row");
     }
 
@@ -29,6 +32,7 @@ public class AgentListCell extends ListCell<AgentEnv> {
         super.updateItem(item, empty);
         if (empty || item == null) {
             setGraphic(null);
+            setTooltip(null);
             return;
         }
         dot.getStyleClass().remove("agent-dot-off");
@@ -36,9 +40,22 @@ public class AgentListCell extends ListCell<AgentEnv> {
             dot.getStyleClass().add("agent-dot-off");
         }
         name.setText(item.displayName());
-        int total = item.skills().size() + item.mcpServers().size()
-                + item.rules().size() + item.plugins().size() + item.hooks().size();
-        count.setText(item.installed() ? String.valueOf(total) : "—");
+
+        int skills = item.skills().size();
+        int mcp = item.mcpServers().size();
+        int rules = item.rules().size();
+        int plugins = item.plugins().size();
+        int hooks = item.hooks().size();
+        int total = skills + mcp + rules + plugins + hooks;
+
+        if (item.installed()) {
+            count.setText(total + " 项");
+            setTooltip(new Tooltip("skills " + skills + " · MCP " + mcp
+                    + " · 规则 " + rules + " · 插件 " + plugins + " · hook " + hooks));
+        } else {
+            count.setText("—");
+            setTooltip(new Tooltip("未检测到该 Agent 的全局配置目录"));
+        }
         setGraphic(root);
     }
 }

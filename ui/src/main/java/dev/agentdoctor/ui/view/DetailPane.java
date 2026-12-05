@@ -4,16 +4,17 @@ import dev.agentdoctor.core.model.AgentEnv;
 import dev.agentdoctor.core.model.McpServer;
 import dev.agentdoctor.core.probe.McpProber;
 import javafx.application.Platform;
-import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.SplitPane;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,55 +26,90 @@ public class DetailPane extends VBox {
     private final Label path = new Label();
     private final HBox metrics = new HBox(12);
     private final TabPane tabs = new TabPane();
-    private final PreviewPane preview = new PreviewPane();
+    private final PreviewPane preview = new PreviewPane(this::hidePreview);
+    private final HBox body = new HBox();
+    private volatile boolean alive = true;
 
     public DetailPane(AgentEnv env) {
         getStyleClass().add("detail");
-        setSpacing(16);
-        setPadding(new Insets(22, 26, 22, 26));
+        setSpacing(14);
 
         title.getStyleClass().add("detail-title");
         path.getStyleClass().add("detail-path");
         metrics.getStyleClass().add("metric-row");
         tabs.getStyleClass().add("category-tabs");
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        tabs.setMaxWidth(Double.MAX_VALUE);
+        tabs.setMinWidth(0);
 
-        SplitPane split = new SplitPane(tabs, preview);
-        split.setDividerPositions(0.68);
-        VBox.setVgrow(split, Priority.ALWAYS);
+        preview.setVisible(false);
+        preview.setManaged(false);
+        preview.setPrefWidth(370);
+        preview.setMinWidth(330);
+        preview.setMaxWidth(470);
 
-        getChildren().addAll(title, path, metrics, split);
+        body.getStyleClass().add("detail-body");
+        HBox.setHgrow(tabs, Priority.ALWAYS);
+        body.getChildren().addAll(tabs, preview);
+        VBox.setVgrow(body, Priority.ALWAYS);
+
+        tabs.getSelectionModel().selectedItemProperty()
+                .addListener((obs, old, current) -> hidePreview());
+
+        // 切换 Agent 后旧面板会被移出场景，停止把探测结果写回已销毁的控件。
+        sceneProperty().addListener((obs, oldScene, newScene) -> {
+            if (oldScene != null && newScene == null) {
+                alive = false;
+            }
+        });
+
+        getChildren().addAll(title, path, metrics, body);
         render(env);
     }
 
     private void render(AgentEnv env) {
         title.setText(env.displayName());
         path.setText(env.root().toString());
+        path.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+        path.setTooltip(new javafx.scene.control.Tooltip(env.root().toString()));
 
         metrics.getChildren().setAll(
-                new MetricCard("Skills", String.valueOf(env.skills().size()), "installed"),
-                new MetricCard("MCP", enabledMcp(env) + "/" + env.mcpServers().size(), "enabled"),
-                new MetricCard("Rules", String.valueOf(env.rules().size()), "files"),
-                new MetricCard("Plugins", String.valueOf(env.plugins().size()), "installed"),
-                new MetricCard("Hooks", String.valueOf(env.hooks().size()), "events")
+                metric(new MetricCard("Skills", String.valueOf(env.skills().size()), "已安装")),
+                metric(new MetricCard("MCP", enabledMcp(env) + " / " + env.mcpServers().size(), "已启用")),
+                metric(new MetricCard("Rules", String.valueOf(env.rules().size()), "个文件")),
+                metric(new MetricCard("Plugins", String.valueOf(env.plugins().size()), "已安装")),
+                metric(new MetricCard("Hooks", String.valueOf(env.hooks().size()), "个事件"))
         );
 
         McpTable mcpTable = new McpTable(env.mcpServers(), m -> preview.show(m.sourceFile()));
         Button probeButton = new Button("检测连通性");
         probeButton.getStyleClass().add("btn");
-        Label summary = new Label("");
+        probeButton.setDisable(env.mcpServers().isEmpty());
+
+        HBox summary = new HBox(10);
         summary.getStyleClass().add("probe-summary");
+        summary.setAlignment(Pos.CENTER_LEFT);
+
         Label hint = new Label("只检测已启用的 MCP；会使用配置中的环境变量启动 stdio 进程或发起 HTTP 请求，单个超时 8 秒");
         hint.getStyleClass().add("probe-hint");
+        hint.setWrapText(true);
+
         HBox toolbar = new HBox(10, probeButton, summary);
         toolbar.getStyleClass().add("probe-toolbar");
+        toolbar.setAlignment(Pos.CENTER_LEFT);
+
         probeButton.setOnAction(e -> probeAll(env.mcpServers(), mcpTable, probeButton, summary));
-        VBox mcpBox = new VBox(6, toolbar, hint, mcpTable);
+        if (env.mcpServers().isEmpty()) {
+            summary.getChildren().add(chip("没有配置 MCP", "chip-muted"));
+        }
+
+        VBox mcpBox = new VBox(8, toolbar, hint, mcpTable);
+        mcpBox.getStyleClass().add("mcp-box");
         VBox.setVgrow(mcpTable, Priority.ALWAYS);
 
         tabs.getTabs().setAll(
                 contentTab("MCP", mcpBox),
-                contentTab("Skills", new SkillsPane(env.skills(),
-                        s -> preview.show(s.path()))),
+                contentTab("Skills", new SkillsPane(env.skills(), s -> preview.show(s.path()))),
                 contentTab("规则", new SimpleListPane<>(
                         env.rules(),
                         f -> f.name(),
@@ -95,19 +131,30 @@ public class DetailPane extends VBox {
         );
     }
 
-    private void probeAll(List<McpServer> servers, McpTable table, Button button, Label summary) {
+    private MetricCard metric(MetricCard card) {
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setMinWidth(96);
+        HBox.setHgrow(card, Priority.ALWAYS);
+        return card;
+    }
+
+    private void hidePreview() {
+        preview.setVisible(false);
+        preview.setManaged(false);
+        preview.clear();
+    }
+
+    private void probeAll(List<McpServer> servers, McpTable table, Button button, HBox summary) {
         List<McpServer> targets = servers.stream().filter(McpServer::enabled).toList();
         int disabled = servers.size() - targets.size();
         if (targets.isEmpty()) {
-            summary.setText(servers.isEmpty()
-                    ? "没有配置 MCP"
-                    : "全部 " + disabled + " 个 MCP 已在配置中禁用");
+            summary.getChildren().setAll(chip("已禁用 " + disabled, "chip-disabled"));
             return;
         }
 
         button.setDisable(true);
         button.setText("检测中…");
-        summary.setText("正在检测 " + targets.size() + " 个已启用的 MCP…");
+        summary.getChildren().setAll(chip("检测中…", "chip-checking"));
         table.resetStatuses(targets, "检测中…");
 
         McpProber prober = new McpProber();
@@ -142,19 +189,19 @@ public class DetailPane extends VBox {
                     }
                 }
                 Platform.runLater(() -> {
+                    if (!alive) {
+                        return;
+                    }
                     table.setStatus(server.name(), text, result.detail());
                     if (remaining.decrementAndGet() == 0) {
                         button.setDisable(false);
                         button.setText("检测连通性");
-                        StringBuilder summaryText = new StringBuilder(
-                                "就绪 " + ready.get() + " · 失败 " + failed.get());
-                        if (auth.get() > 0) {
-                            summaryText.append(" · 需授权 ").append(auth.get());
-                        }
-                        if (disabled > 0) {
-                            summaryText.append(" · 已禁用 ").append(disabled);
-                        }
-                        summary.setText(summaryText.toString());
+                        summary.getChildren().setAll(
+                                chip("就绪 " + ready.get(), "chip-ready"),
+                                chip("失败 " + failed.get(), "chip-failed"),
+                                chip("需授权 " + auth.get(), "chip-auth"),
+                                chip("已禁用 " + disabled, "chip-disabled")
+                        );
                         pool.shutdown();
                     }
                 });
@@ -162,11 +209,17 @@ public class DetailPane extends VBox {
         }
     }
 
+    private Label chip(String text, String styleClass) {
+        Label label = new Label("● " + text);
+        label.getStyleClass().addAll("chip", styleClass);
+        return label;
+    }
+
     private long enabledMcp(AgentEnv env) {
         return env.mcpServers().stream().filter(McpServer::enabled).count();
     }
 
-    private Tab contentTab(String name, javafx.scene.Node content) {
+    private Tab contentTab(String name, Node content) {
         Tab t = new Tab(name);
         t.setClosable(false);
         t.setContent(content);

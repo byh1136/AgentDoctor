@@ -19,15 +19,16 @@ public class MainApp extends Application {
         ScanService service = new ScanService(new ScannerRegistry(DefaultScanners.create()));
         MainView view = new MainView(service, home);
 
-        Scene scene = new Scene(view.root(), 1200, 800);
+        Scene scene = new Scene(view.root(), 1200, 780);
         scene.getStylesheets().add(Objects.requireNonNull(
                 getClass().getResource("/app.css")).toExternalForm());
 
         stage.setTitle("AgentDoctor");
-        stage.setMinWidth(980);
-        stage.setMinHeight(640);
+        stage.setMinWidth(1120);
+        stage.setMinHeight(680);
         stage.setScene(scene);
         stage.show();
+        stage.centerOnScreen();
     }
 
     public static void main(String[] args) {
